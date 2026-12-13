@@ -1,5 +1,6 @@
 import { h, clear } from "../dom.js";
-import { icon, jobCard, emptyState } from "../ui.js";
+import { icon, jobCard, emptyState, setupNotice } from "../ui.js";
+import { session } from "../session.js";
 import { store } from "../data.js";
 import { applyFilters, DEFAULT_FILTERS, isNew, countBy, techsOf } from "../filters.js";
 import { LEVELS, MODALITY, SCOPE } from "../format.js";
@@ -25,6 +26,8 @@ export function listView(params, fixedStatus) {
   if (!fixedStatus) {
     if (params.get("estado")) f.status = params.get("estado");
     if (params.get("min")) f.minScore = Number(params.get("min")) || 0;
+    if (params.has("q")) f.q = params.get("q");
+    if (["score", "recent", "salary"].includes(params.get("sort"))) f.sort = params.get("sort");
   }
   const [title, sub] = TITLES[fixedStatus || "activas"];
 
@@ -52,6 +55,12 @@ export function listView(params, fixedStatus) {
     clear(results);
     rendered = 0;
     syncChips();
+    if (!store.meta) {
+      results.append(setupNotice(session.gh));
+      reveal(results);
+      sentinel.hidden = true;
+      return;
+    }
     if (!shown.length) {
       results.append(emptyState(fixedStatus ? "Nada por aquí todavía" : "Ninguna oferta con estos filtros", fixedStatus ? "Marca ofertas desde su detalle y aparecerán aquí." : "Prueba quitando algún filtro."));
       reveal(results);

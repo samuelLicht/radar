@@ -28,6 +28,11 @@ const PATHS = {
   level: ["M4 20h4v-6H4z", "M10 20h4V9h-4z", "M16 20h4V4h-4z"],
   clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7v5l3 2"],
   plus: ["M12 5v14", "M5 12h14"],
+  up: ["M7 17 17 7", "M8 7h9v9"],
+  down: ["M7 7l10 10", "M17 8v9H8"],
+  arrow: ["M5 12h14", "m13 6 6 6-6 6"],
+  next: ["M9 18l6-6-6-6"],
+  radar: ["M12 21a9 9 0 1 1 9-9", "M12 16a4 4 0 1 1 4-4", "M12 12l7-7"],
 };
 
 export function icon(name, size = 20) {
@@ -119,4 +124,44 @@ export function sourceCredits(meta) {
     sources.flatMap((s, i) => [i ? (i === sources.length - 1 ? " y " : ", ") : "", externalLink(s.home, s.label)]),
     ". Cada oferta enlaza a su fuente original.",
   );
+}
+
+// Aviso cuando todavía no hay datos: dice qué pasó con la última revisión y qué hacer.
+export function setupNotice(gh, onRun) {
+  const status = h("p", { class: "muted" }, "Consultando la última revisión…");
+  const steps = h("ol", { class: "setup-steps", hidden: true },
+    h("li", {}, "Abre el repo radar-datos en GitHub."),
+    h("li", {}, "Ve a Settings → Secrets and variables → Actions, pestaña Secrets."),
+    h("li", {}, "Crea DATA_PASSPHRASE con la misma frase que usas aquí, y NTFY_TOPIC con tu tema de ntfy."),
+    h("li", {}, "Vuelve y toca Revisar ahora."),
+  );
+  const btn = h("button", { class: "btn btn-primary", type: "button" }, icon("refresh", 16), "Revisar ahora");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      await gh.dispatch({ dry_run: "false" });
+      status.textContent = "Revisión lanzada. Tarda unos 2 minutos; luego recarga.";
+      onRun?.();
+    } catch (e) {
+      status.textContent = e.message;
+    } finally {
+      setTimeout(() => (btn.disabled = false), 4000);
+    }
+  });
+  gh.latestRun()
+    .then((run) => {
+      if (!run) status.textContent = "El recolector aún no ha hecho ninguna revisión. Lanza la primera.";
+      else if (run.status !== "completed") status.textContent = "Hay una revisión en curso. En un par de minutos recarga la página.";
+      else if (run.conclusion === "success") status.textContent = "La última revisión terminó bien pero no guardó datos. Lanza otra para crearlos.";
+      else {
+        status.textContent = `La última revisión (${new Date(run.created_at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}) falló. Casi siempre es porque falta un secreto en radar-datos:`;
+        steps.hidden = false;
+      }
+    })
+    .catch((e) => (status.textContent = e.message));
+  return h("section", { class: "empty glass setup", "data-reveal": "" }, icon("spark", 28), h("h3", {}, "Aún no hay ofertas guardadas"), status, steps, btn);
+}
+
+export function initials(text) {
+  return (text || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 }
