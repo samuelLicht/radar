@@ -1,5 +1,5 @@
 // Guarda solo los archivos de la app para abrirla sin conexión. Nunca guarda datos de GitHub.
-const VERSION = "radar-v2";
+const VERSION = "radar-v3";
 const SHELL = [
   "./",
   "./index.html",

@@ -88,7 +88,7 @@ function buildShell() {
     { class: "sidebar" },
     h("a", { class: "brand", href: "#/" }, h("span", { class: "brand-logo" }, icon("radar", 18)), "Radar", syncDot),
     h("nav", { class: "side-nav", "aria-label": "Principal" }, navLinks.slice(0, 5).map(([, el]) => el)),
-    h("div", { class: "side-bottom" }, navLinks[5][1], h("div", { class: "promo" }, h("span", { class: "promo-icon" }, icon("radar", 18)), h("strong", {}, "Buscar ahora"), h("p", {}, "Revisa las fuentes sin esperar a las 7:00 o las 17:00."), runBtn)),
+    h("div", { class: "side-bottom" }, navLinks[5][1], h("div", { class: "promo" }, h("span", { class: "promo-icon" }, icon("refresh", 18)), h("strong", {}, "Buscar ahora"), h("p", {}, "Revisa las fuentes sin esperar a las 7:00 o las 17:00."), runBtn)),
   );
 
   const search = h("input", { type: "search", placeholder: "Buscar cargo, empresa o tecnología…", "aria-label": "Buscar ofertas" });
