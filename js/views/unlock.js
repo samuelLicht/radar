@@ -47,9 +47,6 @@ export function unlockView(onDone) {
   return h(
     "main",
     { class: "unlock" },
-    h("div", { class: "blob b1" }),
-    h("div", { class: "blob b2" }),
-    h("div", { class: "blob b3" }),
     form,
   );
 }
