@@ -107,7 +107,7 @@ export function toast(message, tone = "") {
     document.body.append(el);
   }
   el.className = `toast show ${tone}`;
-  el.textContent = message;
+  el.replaceChildren(h("span", { class: "toast-icon" }, icon(tone === "bad" ? "x" : "check", 16)), h("span", { class: "toast-text" }, message));
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }

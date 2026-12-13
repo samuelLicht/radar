@@ -7,10 +7,13 @@ import { CONFIG } from "../config.js";
 import { perDay, isNew, seriesFromDates, weekDelta } from "../filters.js";
 import { ago, placeText, MODALITY, STATUS } from "../format.js";
 
-const SKY = "#5cb8ff";
-const VIOLET = "#c070ff";
-const CORAL = "#ff7461";
-const MINT = "#45e0a4";
+const FOREST = "#0f5132";
+const SAGE = "#5e8f72";
+const MOSS = "#3c7357";
+const SKY = MOSS;
+const VIOLET = SAGE;
+const CORAL = FOREST;
+const MINT = MOSS;
 const TONES = ["coral", "violet", "sky"];
 const TILE_ICONS = ["briefcase", "code", "spark"];
 
@@ -178,14 +181,23 @@ function activity(jobs, threshold) {
     clear(holder).append(
       areaChart(
         [
-          { name: "Nuevas", color: VIOLET, values: base.map((d) => d.count) },
-          { name: `Encajan (${threshold}+)`, color: SKY, values: strong.map((d) => d.count) },
+          { name: "Nuevas", color: "#9cc5a8", values: base.map((d) => d.count) },
+          { name: `Encajan (${threshold}+)`, color: FOREST, values: strong.map((d) => d.count) },
         ],
         base.map((d) => d.key),
       ),
     );
   };
-  const select = h("select", { class: "select select-sm", "aria-label": "Periodo", onchange: (e) => ((days = Number(e.target.value)), draw()) }, h("option", { value: "14" }, "14 días"), h("option", { value: "30" }, "30 días"));
+  const seg = h("div", { class: "seg", role: "tablist", "aria-label": "Periodo" });
+  for (const [n, label] of [[7, "Semana"], [14, "14 días"], [30, "Mes"]]) {
+    const b = h("button", { type: "button", class: "seg-btn", role: "tab", "aria-selected": String(n === days) }, label);
+    b.addEventListener("click", () => {
+      days = n;
+      seg.querySelectorAll(".seg-btn").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      draw();
+    });
+    seg.append(b);
+  }
   draw();
   return h(
     "section",
@@ -194,7 +206,7 @@ function activity(jobs, threshold) {
       "div",
       { class: "card-head" },
       h("div", {}, h("h3", {}, "Actividad del radar"), h("p", { class: "muted small" }, "Ofertas nuevas frente a las que encajan contigo")),
-      h("div", { class: "head-tools" }, h("span", { class: "legend" }, h("i", { class: "l-violet" }), "Nuevas", h("i", { class: "l-sky" }), "Encajan"), select),
+      h("div", { class: "head-tools" }, h("span", { class: "legend" }, h("i", { class: "l-violet" }), "Nuevas", h("i", { class: "l-sky" }), "Encajan"), seg),
     ),
     holder,
   );

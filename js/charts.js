@@ -22,12 +22,12 @@ function gradient(id, color) {
   return svg(
     "linearGradient",
     { id, x1: "0", y1: "0", x2: "0", y2: "1" },
-    svg("stop", { offset: "0%", "stop-color": color, "stop-opacity": "0.45" }),
+    svg("stop", { offset: "0%", "stop-color": color, "stop-opacity": "0.28" }),
     svg("stop", { offset: "100%", "stop-color": color, "stop-opacity": "0" }),
   );
 }
 
-export function sparkline(values, color = "#5b8cff") {
+export function sparkline(values, color = "#0f5132") {
   const w = 96;
   const hgt = 36;
   const max = Math.max(1, ...values);
