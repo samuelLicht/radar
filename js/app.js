@@ -25,7 +25,6 @@ const NAV = [
 let current = null;
 let outlet = null;
 let navLinks = [];
-let syncDot = null;
 let bellCount = null;
 
 function parse() {
@@ -73,7 +72,6 @@ function render({ keepScroll = false, instant = false } = {}) {
 
 function buildShell() {
   clear(root);
-  syncDot = h("span", { class: "sync-dot", title: "Sincronizado" });
   navLinks = NAV.slice(0, 5).map(([href, label, ic]) => [href, h("a", { href, class: "top-link" }, icon(ic, 17), h("span", {}, label))]);
   const runBtn = h("button", { class: "icon-btn run-btn", type: "button", title: "Revisar ahora", "aria-label": "Revisar ahora" }, icon("refresh", 18));
   runBtn.addEventListener("click", async () => {
@@ -101,7 +99,6 @@ function buildShell() {
     h(
       "div",
       { class: "topbar-inner" },
-      h("a", { class: "brand", href: "#/" }, h("span", { class: "brand-logo" }, icon("radar", 17)), h("span", { class: "brand-name" }, "Radar"), syncDot),
       h("nav", { class: "top-nav", "aria-label": "Principal" }, navLinks.slice(0, 5).map(([, el]) => el)),
       h("label", { class: "top-search" }, icon("search", 17), search),
       h(
@@ -151,12 +148,7 @@ async function start() {
 
 onChange((what) => {
   if (what === "state" || what === "jobs") paintBell();
-  if (what === "saving" && syncDot) {
-    syncDot.classList.toggle("busy", store.saving);
-    syncDot.classList.toggle("err", Boolean(store.error) && !store.saving);
-    syncDot.title = store.saving ? "Guardando…" : store.error || "Sincronizado";
-    if (!store.saving && store.error) toast(store.error, "bad");
-  }
+  if (what === "saving" && !store.saving && store.error) toast(store.error, "bad");
 });
 
 addEventListener("hashchange", () => render());
