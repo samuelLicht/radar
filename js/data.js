@@ -20,6 +20,7 @@ export const store = {
   saving: false,
   error: null,
   lastVisit: null,
+  sig: null,
 };
 
 export const onChange = (fn) => (listeners.add(fn), () => listeners.delete(fn));
@@ -38,6 +39,9 @@ export async function loadCache() {
     setJobs(await decryptJson(cached, session.key));
     const st = await kv.get("stateCache");
     if (st) store.state = await decryptJson(st, session.key);
+    const pf = await kv.get("profileCache");
+    if (pf) store.profile = mergeProfile(await decryptJson(pf, session.key));
+    store.sig = [cached, st || "", pf || ""].join("|");
     store.lastVisit = (await kv.get("lastVisit")) || null;
     store.loaded = true;
     emit("jobs");
@@ -47,9 +51,11 @@ export async function loadCache() {
   }
 }
 
+// Devuelve true si llegó algo distinto a lo que ya estaba en pantalla.
 export async function refresh() {
   const { gh, key } = session;
   store.error = null;
+  const before = store.sig;
   try {
     const [jobsText, healthText, stateFile, profileFile] = await Promise.all([
       gh.getRaw("jobs.json.enc", CONFIG.dataBranch),
@@ -70,7 +76,9 @@ export async function refresh() {
     if (profileFile) {
       store.profile = mergeProfile(await decryptJson(profileFile.text, key));
       store.profileSha = profileFile.sha;
+      kv.set("profileCache", profileFile.text);
     }
+    store.sig = [jobsText || "", stateFile?.text || "", profileFile?.text || ""].join("|");
     const prev = (await kv.get("lastVisit")) || null;
     store.lastVisit = prev;
     if (store.meta?.generated_at && store.meta.generated_at !== prev) kv.set("lastVisit", store.meta.generated_at);
@@ -79,6 +87,7 @@ export async function refresh() {
   }
   store.loaded = true;
   emit("jobs");
+  return store.sig !== before;
 }
 
 // --- Marcas y notas -------------------------------------------------------

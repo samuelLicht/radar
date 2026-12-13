@@ -18,12 +18,21 @@ export function reveal(root = document) {
         e.target.querySelectorAll("[data-count]").forEach(countUp);
       }
     },
-    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    { rootMargin: "0px 0px 12% 0px", threshold: 0 },
   );
   let i = 0;
   items.forEach((el) => {
-    if (!el.style.getPropertyValue("--d")) el.style.setProperty("--d", `${Math.min(i++, 8) * 60}ms`);
+    if (!el.style.getPropertyValue("--d")) el.style.setProperty("--d", `${Math.min(i++, 5) * 40}ms`);
     observer.observe(el);
+  });
+}
+
+// Muestra todo de una vez, sin animar (para cuando solo se actualizan los datos).
+export function revealNow(root = document) {
+  root.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("in"));
+  root.querySelectorAll("[data-count]").forEach((el) => {
+    el.dataset.done = "1";
+    el.textContent = String(Number(el.dataset.count) || 0);
   });
 }
 
@@ -36,7 +45,7 @@ export function countUp(el) {
     return;
   }
   const start = performance.now();
-  const dur = Math.min(1400, 500 + target * 12);
+  const dur = Math.min(900, 400 + target * 6);
   const tick = (now) => {
     const t = Math.min(1, (now - start) / dur);
     el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
@@ -45,17 +54,21 @@ export function countUp(el) {
   requestAnimationFrame(tick);
 }
 
+// Solo toca la barra de progreso: cambiar variables en toda la página en cada
+// cuadro obliga al navegador a recalcular todo y se nota como retraso.
 let ticking = false;
+let scrolled = null;
 function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
     const y = window.scrollY;
-    document.documentElement.classList.toggle("scrolled", y > 24);
-    if (!reduce()) {
-      document.documentElement.style.setProperty("--scroll", String(y));
+    const now = y > 24;
+    if (now !== scrolled) document.documentElement.classList.toggle("scrolled", (scrolled = now));
+    const bar = document.querySelector(".progress");
+    if (bar) {
       const max = document.documentElement.scrollHeight - innerHeight;
-      document.documentElement.style.setProperty("--progress", String(max > 0 ? y / max : 0));
+      bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     }
     ticking = false;
   });
