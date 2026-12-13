@@ -1,0 +1,15 @@
+{
+ "passphrase": "frase de prueba larga",
+ "repo": "samuelLicht/radar-datos",
+ "iterations": 1000,
+ "envelope": "{\"v\": 1, \"alg\": \"A256GCM\", \"kdf\": \"PBKDF2-SHA256\", \"iter\": 600000, \"gz\": true, \"iv\": \"2V1tbsh/JL+fd2QS\", \"ct\": \"C9scco+are4G3XmLVlMAJUkeDR3PxMIOTqXvmmQowr1ln6YHgYbxF1NqPll8bU05o4CdqLLv0204PMWV6HnIutQ1PS2vTN86uF3k\"}",
+ "expected": {
+  "hola": "mundo",
+  "ñ": "á é",
+  "n": [
+   1,
+   2,
+   3
+  ]
+ }
+}
