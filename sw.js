@@ -1,5 +1,5 @@
 // Guarda solo los archivos de la app para abrirla sin conexión. Nunca guarda datos de GitHub.
-const VERSION = "radar-v1";
+const VERSION = "radar-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/apple-touch-icon.png",
   "./js/app.js",
+  "./js/charts.js",
   "./js/config.js",
   "./js/crypto.js",
   "./js/data.js",

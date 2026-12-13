@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { applyFilters, DEFAULT_FILTERS, mergeStates, techsOf, perDay, isNew } from "../js/filters.js";
+import { applyFilters, DEFAULT_FILTERS, mergeStates, techsOf, perDay, isNew, seriesFromDates, weekDelta } from "../js/filters.js";
 import { DEFAULT_PROFILE, mergeProfile } from "../js/profile-defaults.js";
 import { salaryText, placeText, cop } from "../js/format.js";
 
@@ -87,4 +87,19 @@ test("mezclar perfil conserva lo que no se cambió", () => {
   assert.equal(p.accept.onsite_colombia, false);
   assert.equal(p.accept.remote_worldwide, true);
   assert.equal(p.notify_threshold, 70);
+});
+
+test("weekDelta compara la última semana con la anterior", () => {
+  assert.equal(weekDelta([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), 0);
+  assert.equal(weekDelta([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]), null);
+  assert.equal(weekDelta([1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0]), 50);
+  assert.equal(weekDelta([2, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]), -75);
+});
+
+test("seriesFromDates cuenta por día e ignora vacíos", () => {
+  const now = new Date("2026-12-13T15:00:00Z");
+  const s = seriesFromDates(["2026-12-13T12:00:00Z", "2026-12-13T13:00:00Z", "2026-12-12T12:00:00Z", null], 3, now);
+  assert.equal(s.length, 3);
+  assert.equal(s.at(-1), 2);
+  assert.equal(s.at(-2), 1);
 });

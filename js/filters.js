@@ -94,3 +94,16 @@ export function perDay(jobs, days = 14, now = new Date()) {
   }
   return out;
 }
+
+// Serie diaria a partir de una lista de fechas ISO (o null).
+export function seriesFromDates(dates, days = 14, now = new Date()) {
+  return perDay(dates.filter(Boolean).map((d) => ({ first_seen: d })), days, now).map((d) => d.count);
+}
+
+// Cambio de los últimos 7 días frente a los 7 anteriores, en porcentaje entero (null si no hay base).
+export function weekDelta(series) {
+  const last = series.slice(-7).reduce((a, b) => a + b, 0);
+  const prev = series.slice(-14, -7).reduce((a, b) => a + b, 0);
+  if (!prev) return last ? null : 0;
+  return Math.round(((last - prev) / prev) * 100);
+}

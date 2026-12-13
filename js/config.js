@@ -6,6 +6,8 @@ export const CONFIG = {
   dataBranch: "data",
   stateBranch: "state",
   iterations: 600000,
+  userName: "Samuel",
+  userInitials: "SD",
 };
 
 export const repoFull = () => `${CONFIG.owner}/${CONFIG.dataRepo}`;
